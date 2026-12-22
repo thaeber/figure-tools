@@ -1,4 +1,24 @@
 <!-- insertion marker -->
+<a name="v0.5.1"></a>
+
+## [v0.5.1](https://github.com/thaeber/figure-tools/compare/v0.5.0...v0.5.1) (2026-12-22)
+
+### Bug Fixes
+
+- Updating lock file ([9c2cba3](https://github.com/thaeber/figure-tools/commit/9c2cba394bd86f9a7d89d6a61eec64322f3d1954))
+
+### Features
+
+- Use git root as default workspace root and `workspace/images` as default image path ([4246f9e](https://github.com/thaeber/figure-tools/commit/4246f9ec10b652cb87b2d84a777534a40dd6a22d))
+
+### Code Refactoring
+
+- Rename github workflow file ([c065018](https://github.com/thaeber/figure-tools/commit/c0650180a824aade2174ad88c8df2e3cecdc8b9d))
+
+### Tests
+
+- Fix `pytest` call in github workflow ([b548921](https://github.com/thaeber/figure-tools/commit/b548921455b1ddf02d00b54469787d0fef628069))
+
 <a name="v0.5.0"></a>
 
 ## [v0.5.0](https://github.com/thaeber/figure-tools/compare/v0.4.15...v0.5.0) (2026-11-19)

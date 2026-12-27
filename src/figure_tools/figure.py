@@ -1,18 +1,21 @@
-import os
+import math
 import re as regex
 import warnings
+from pathlib import Path
 from typing import Any
 
 import matplotlib.colors
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
+_STYLE_FILE = Path(__file__).with_name('figure_style.mplstyle')
+
 
 def apply_style(*additional_styles):
     """
-    Applies a commong style to all figures created after calling this function.
+    Apply the packaged style, then any additional styles in order.
     """
-    plt.style.use(os.path.join(os.path.dirname(__file__), './figure_style.mplstyle'))
+    plt.style.use(_STYLE_FILE)
 
     for style in additional_styles:
         plt.style.use(style)
@@ -75,6 +78,30 @@ def validate_size(default_size: float, size: float | str = 'default') -> float:
                 )
     else:
         return _validate_float(size)
+
+
+def create_style_file(
+    filename: str | Path,
+    width: float | str = 'default',
+    height: float | str = 'default',
+) -> Path:
+    """Write a local figure size override and return its path for apply_style().
+
+    Sizes use the same units as create_figure(). Multipliers and omitted
+    dimensions refer to the packaged style, independent of the active style.
+    An existing file raises FileExistsError.
+    """
+    style = matplotlib.rc_params_from_file(_STYLE_FILE, use_default_template=False)
+    default_width, default_height = style['figure.figsize']
+    w = validate_size(default_width, width)
+    h = validate_size(default_height, height)
+    if not all(math.isfinite(value) and value > 0 for value in (w, h)):
+        raise ValueError('Figure dimensions must be finite and positive.')
+
+    path = Path(filename)
+    with path.open('x', encoding='utf-8') as file:
+        file.write(f'figure.figsize: {w}, {h}\n')
+    return path
 
 
 def create_figure(

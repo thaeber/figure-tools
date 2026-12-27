@@ -119,9 +119,24 @@ script-filename: create_quickstart_figure.py
 
 ## Styling
 
-> :construction: ... work in progress (see #6). Currently an internal style sheet is used.
+Call `apply_style()` to load the bundled Matplotlib style. To set a different base figure size for a project, create a local style file once.
 
-Call `apply_style()` to set the matplotlib styling parameters to a common style that also includes a common base figure size for all figures in the project.
+```python
+from figure_tools import create_style_file
+
+create_style_file("paper.mplstyle", width="80mm", height="6cm")
+```
+
+The file sets only `figure.figsize`. You can edit it to add other settings such as `font.size: 10`. Existing files are never overwritten. Sizes use the same units as `create_figure()`, with omitted dimensions and multipliers relative to the bundled style.
+
+In each plotting script, load the local file on top of the bundled style. Later styles take precedence.
+
+```python
+from figure_tools import apply_style, create_figure
+
+apply_style("paper.mplstyle")
+fig = create_figure(width="2x")  # 160 mm wide and 6 cm high
+```
 
 ## Creating figures
 

@@ -160,10 +160,13 @@ fig = create_figure(width="3inch", height="2inch")
 Figures are saved using the `save_figure` function:
 
 ```python
-def save_figure(filename: Union[str, Path],
-                figure: Union[Figure, None] = None,
-                formats: Iterable[str] = ('.png', ),
-                **kws)
+def save_figure(
+    filename: str | Path,
+    figure: Figure | None = None,
+    formats: Iterable[str] = (".png",),
+    index: str | None = None,
+    **kws,
+): ...
 ```
 
 The first parameter should be the full path of the python script used to generate the figure. Within a python script it is recommended to use the predefined `__file__` variable, which the imports system populates with the full path and name of the current file. Internally the `save_figure` function replaces the '.py' suffix with the appropriate suffix for the requested image format. Thus, `save_figure` is most commonly called as:
@@ -172,33 +175,21 @@ The first parameter should be the full path of the python script used to generat
 save_figure(__file__)
 ```
 
-Note that this only works within a "normal" python script where the `__file__` variable has been sensibly initialized. In jupyter notebooks or when the python module (file) is loaded from a database, the value of `__file__` is undefined. Alternatively, the `filename` parameter can be set to the path and filename under which the image will be stored.
+If `__file__` is unavailable, e.g. in a Jupyter notebook, pass a path explicitly. The [image path settings](#image-path) determine where the image is saved.
 
 > :warning: When using a filename other than that of the script that generated the figure and that is under version control, the automatic assignment of git commit hashes and blame metadata can lead to meaningless results.
 
 The second parameter is a reference to the figure that should be saved. If omitted or set to None, the function uses the current figure (see [pyplot.gcf()](https://matplotlib.org/api/_as_gen/matplotlib.pyplot.gcf.html?highlight=gcf#matplotlib-pyplot-gcf)).
 
-`formats` is an iterable sequence of string values, each representing the file extension of a image format supported by `matplotlib`. The `save_figure` function will iterate over the sequence and generate an image for each specified format. By default only PNG images are generated.
+`formats` is an iterable of file extensions with or without a leading dot. The default is `(".png",)`. Some Matplotlib backends reject the metadata added by `save_figure`.
 
-All additional key word arguments are passed directly to the [`Figure.savefig`](https://matplotlib.org/api/_as_gen/matplotlib.figure.Figure.html?highlight=savefig#matplotlib.figure.Figure.savefig) call.
+Use `index` to distinguish figures from the same script. For example, `save_figure(__file__, index="a")` in `line.py` produces `line.a.png`.
+
+Additional keyword arguments are passed to [`Figure.savefig`](https://matplotlib.org/api/_as_gen/matplotlib.figure.Figure.html?highlight=savefig#matplotlib.figure.Figure.savefig) with defaults of `dpi=600` and `transparent=False`. If you supply a `metadata` dictionary, `save_figure` updates it in place with the creation time, script name and Git information.
 
 ### Image path
 
-With the recommended call of `save_figure(__file__)` the image is created in the same directory where the script is located in the filesystem. This behavior is often undesirable, especially if the scripts are under version control and if the binary image files should not be checked in to avoid an unnecessary inflation of the repository size. Two environment variables can be used to modify the storage location for all scripts.
+By default, `save_figure(__file__)` in `plots/line.py` creates `images/plots/line.png` under the Git repository root. Missing directories are created automatically.
 
-- **FIG_TOOLS_IMAGE_PATH**: If set then `save_figure` stores all images in that location, using the last path component of the `filename` as the name of the image file. Lets assume that `FIG_TOOLS_IMAGE_PATH="repo/images"` is set. Calling `save_figure('repo/a/b/c/d/script.py')` will create an image at `repo/images/script.png`. The path information is stripped from the filename and all images will be stored side-by-side in `repo/images`.
-
-- **FIG_TOOLS_WORKSPACE_ROOT**: Sometimes it may be desirable to use the folder structure of the script files partially or completely for the images, too. If `FIG_TOOLS_WORKSPACE_ROOT` is set to a parent path of the script files, then first the relative path of the script to the root directory is determined and then the image is stored with the same relative path under `FIG_TOOLS_IMAGE_PATH`. For example, setting the environment variables to
-
-  ```env
-  FIG_TOOLS_IMAGE_PATH="repo/images"
-  FIG_TOOLS_WORKSPACE_ROOT="repo/a/b"
-  ```
-
-  and calling
-
-  ```python
-  save_figure("repo/a/b/c/d/script.py")
-  ```
-
-  will create the image at `repo/images/c/d/script.png`. `FIG_TOOLS_WORKSPACE` has no effect if `FIG_TOOLS_IMAGE_PATH` is not set.
+- `FIG_TOOLS_WORKSPACE_ROOT` defaults to the Git root detected from the current working directory. Set it to an absolute parent directory of the script to preserve the script's path relative to that directory. Set it to an empty string to disable detection. Without a workspace root, only the script's basename is used.
+- `FIG_TOOLS_IMAGE_PATH` defaults to `images/` under the workspace root, or under the current working directory if there is no workspace. Set it to another directory to redirect the output, or to an empty string to save images alongside the script.

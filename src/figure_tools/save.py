@@ -22,6 +22,49 @@ def save_figure(
     index: str | None = None,
     **kws,
 ):
+    """
+    Saves a figure in one or more formats with script and Git metadata.
+
+    The workspace root defaults to the Git root of the current working
+    directory. Files go under `<workspace>/images/`, preserving the script's
+    relative path. Without a workspace, files go in `./images/` using only
+    the script's basename.
+
+    Set `FIG_TOOLS_WORKSPACE_ROOT` to override the root or to an empty string
+    to disable workspace detection. Set `FIG_TOOLS_IMAGE_PATH` to override
+    the output directory or to an empty string to save beside the script.
+
+    ### Args:
+
+    - `filename` (str or Path): Path to the plotting script, usually `__file__`.
+        When using a workspace, the script should be inside it. Each requested
+        extension replaces the last suffix of the script name.
+    - `figure` (Figure or None): Defaults to the current figure (`plt.gcf()`).
+        The default annotations add the script name and, when available,
+        the Git revision to the figure. They require at least one `Axes`.
+    - `formats` (iterable of str): One file per extension, with or without
+        a leading dot. Defaults to `('.png',)`. Some formats reject the
+        metadata passed to Matplotlib.
+    - `index` (str or None): Optional suffix before the extension. Both `'a'`
+        and `'.a'` turn `line.py` into `line.a.png` for PNG output.
+    - `**kws`: Passed to `Figure.savefig` with defaults `dpi=600` and
+        `transparent=False`. The `metadata` dictionary is created or updated
+        in place with `created`, `git-commit`, `script-filename` and `git-blame`.
+        The latter can include the script's full source.
+
+    ### Returns:
+
+    `None`. Creates missing directories and prints each path before saving.
+
+    ### Examples:
+
+        from figure_tools import create_figure, save_figure
+
+        # In plots/line.py, save images/plots/line.a.png under the Git root.
+        fig = create_figure()
+        fig.subplots().plot([0, 1])
+        save_figure(__file__, figure=fig, index='a')
+    """
     # make sure filename is of type Path
     filename = Path(filename).resolve()
 
